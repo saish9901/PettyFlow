@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
-  LayoutDashboard, Users, CalendarDays, Wallet, Receipt, LogOut, Zap, AlertTriangle, Copy, Check
+  LayoutDashboard, Users, CalendarDays, Wallet, Receipt, LogOut, Zap, AlertTriangle, Copy, Check, Settings
 } from 'lucide-react';
 import Portal from './Portal';
 import { authAPI } from '../services/api';
@@ -13,6 +13,7 @@ const navItems = [
   { to: '/attendance', icon: CalendarDays, label: 'Attendance' },
   { to: '/adjustments', icon: Receipt, label: 'Adjustments' },
   { to: '/payroll', icon: Wallet, label: 'Payroll' },
+  { to: '/settings', icon: Settings, label: 'Settings' },
 ];
 
 function LogoutConfirmModal({ onConfirm, onCancel }) {
@@ -77,7 +78,7 @@ export default function Layout() {
   useEffect(() => {
     authAPI.getInviteCode()
       .then(r => setInviteCode(r.data.data.inviteCode))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const handleCopy = () => {
@@ -105,7 +106,7 @@ export default function Layout() {
             <Zap size={18} className="text-white" />
           </div>
           <div>
-            <p className="font-bold text-base leading-tight" style={{ color: 'var(--text-primary)' }}>PettyFlow</p>
+            <p className="font-bold text-base leading-tight" style={{ color: 'var(--text-primary)' }}>PayFlow</p>
             <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>Payroll Manager</p>
           </div>
         </div>
@@ -139,8 +140,7 @@ export default function Layout() {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${
-                  isActive ? 'text-white' : 'hover:bg-white/5'
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${isActive ? 'text-white' : 'hover:bg-white/5'
                 }`
               }
               style={({ isActive }) =>

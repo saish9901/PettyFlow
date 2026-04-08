@@ -10,6 +10,7 @@ import EmployeesPage from './pages/EmployeesPage';
 import AttendancePage from './pages/AttendancePage';
 import PayrollPage from './pages/PayrollPage';
 import AdjustmentsPage from './pages/AdjustmentsPage';
+import CompanySettingsPage from './pages/CompanySettingsPage';
 import EmployeeLoginPage from './pages/employee/EmployeeLoginPage';
 import EmployeeRegisterPage from './pages/employee/EmployeeRegisterPage';
 import EmployeeDashboard from './pages/employee/EmployeeDashboard';
@@ -63,6 +64,7 @@ export default function App() {
               <Route path="attendance"  element={<AttendancePage />} />
               <Route path="adjustments" element={<AdjustmentsPage />} />
               <Route path="payroll"     element={<PayrollPage />} />
+              <Route path="settings"    element={<CompanySettingsPage />} />
             </Route>
 
             {/* Employee portal */}

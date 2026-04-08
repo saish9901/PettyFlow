@@ -24,6 +24,11 @@ export const authAPI = {
   getInviteCode: () => api.get('/auth/invite-code'),
 };
 
+export const companySettingsAPI = {
+  get: () => api.get('/company-settings'),
+  update: (data) => api.put('/company-settings', data),
+};
+
 export const employeeAPI = {
   getAll: () => api.get('/employees'),
   create: (data) => api.post('/employees', data),
@@ -65,9 +70,11 @@ export const employeeDataAPI = {
   getMe: () => empApi.get('/employee/me'),
   getPayslip: (month) => empApi.get(`/employee/payslip/${month}`),
   getAttendance: (month) => empApi.get('/employee/attendance', { params: { month } }),
+  markAttendance: (data) => empApi.post('/employee/attendance', data),
   getAdjustments: (month) => empApi.get('/employee/adjustments', { params: { month } }),
   getPayrollMonths: () => empApi.get('/employee/payroll-months'),
 };
+
 
 export default api;
 

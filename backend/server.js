@@ -12,15 +12,17 @@ app.use(cors());
 app.use(express.json());
 
 // Routes
-app.use('/api/auth',          require('./routes/auth'));
-app.use('/api/employees',     require('./routes/employees'));
-app.use('/api/attendance',    require('./routes/attendance'));
-app.use('/api/overtime',      require('./routes/overtime'));
-app.use('/api/adjustments',   require('./routes/adjustments'));
-app.use('/api/payroll',       require('./routes/payroll'));
+app.use('/api/auth',             require('./routes/auth'));
+app.use('/api/employees',        require('./routes/employees'));
+app.use('/api/attendance',       require('./routes/attendance'));
+app.use('/api/overtime',         require('./routes/overtime'));
+app.use('/api/adjustments',      require('./routes/adjustments'));
+app.use('/api/payroll',          require('./routes/payroll'));
+app.use('/api/company-settings', require('./routes/companySettings'));
 // Employee dual-auth routes
-app.use('/api/employee-auth', require('./routes/employeeAuth'));
-app.use('/api/employee',      require('./routes/employeeData'));
+app.use('/api/employee-auth',    require('./routes/employeeAuth'));
+app.use('/api/employee',         require('./routes/employeeData'));
+
 
 
 // Health check

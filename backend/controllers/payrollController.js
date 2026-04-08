@@ -4,7 +4,8 @@ const Payroll = require('../models/Payroll');
 const Attendance = require('../models/Attendance');
 const Overtime = require('../models/Overtime');
 const Adjustment = require('../models/Adjustment');
-const { calculateEmployeePayroll } = require('../services/payrollService');
+const CompanySettings = require('../models/CompanySettings');
+const { calculateEmployeePayroll, getSalaryCycle } = require('../services/payrollService');
 
 // @desc    Generate payroll for all active employees for a month
 // @route   POST /api/payroll/generate
@@ -15,9 +16,11 @@ const generatePayroll = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Month is required (YYYY-MM)' });
     }
 
-    const [year, mon] = month.split('-').map(Number);
-    const startDate = new Date(year, mon - 1, 1);
-    const endDate = new Date(year, mon, 0, 23, 59, 59);
+    // Load company settings (or use defaults)
+    const settings = await CompanySettings.findOne({ userId: req.user._id }) || {};
+
+    // Determine the salary cycle date range
+    const { cycleStart, cycleEnd } = getSalaryCycle(month, settings.salaryDay || 1);
 
     const employees = await Employee.find({ userId: req.user._id, isActive: true });
     if (!employees.length) {
@@ -27,14 +30,25 @@ const generatePayroll = async (req, res) => {
     const results = [];
 
     for (const employee of employees) {
-      // Fetch all required data for this employee this month
+      // Fetch attendance within the cycle range (not just the calendar month)
       const [attendanceRecords, overtimeRecord, adjustmentRecords] = await Promise.all([
-        Attendance.find({ employeeId: employee._id, userId: req.user._id, date: { $gte: startDate, $lte: endDate } }),
+        Attendance.find({
+          employeeId: employee._id,
+          userId: req.user._id,
+          date: { $gte: cycleStart, $lte: cycleEnd },
+        }),
         Overtime.findOne({ employeeId: employee._id, userId: req.user._id, month }),
         Adjustment.find({ employeeId: employee._id, userId: req.user._id, month }),
       ]);
 
-      const breakdown = calculateEmployeePayroll(employee, attendanceRecords, overtimeRecord, adjustmentRecords, month);
+      const breakdown = calculateEmployeePayroll(
+        employee,
+        attendanceRecords,
+        overtimeRecord,
+        adjustmentRecords,
+        month,
+        settings
+      );
 
       // Upsert payroll record
       const payroll = await Payroll.findOneAndUpdate(
@@ -73,7 +87,13 @@ const getPayroll = async (req, res) => {
 
     const total = records.reduce((sum, r) => sum + r.finalSalary, 0);
 
-    res.json({ success: true, month, totalPayroll: Math.round(total * 100) / 100, count: records.length, data: records });
+    res.json({
+      success: true,
+      month,
+      totalPayroll: Math.round(total * 100) / 100,
+      count: records.length,
+      data: records,
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -86,8 +106,7 @@ const downloadPayslip = async (req, res) => {
     const { month, employeeId } = req.params;
 
     const payroll = await Payroll.findOne({ employeeId, userId: req.user._id, month }).populate(
-      'employeeId',
-      'name role salary salaryType joiningDate bankDetails'
+      'employeeId', 'name role salary salaryType joiningDate bankDetails'
     );
 
     if (!payroll) {
@@ -98,7 +117,11 @@ const downloadPayslip = async (req, res) => {
     const [year, mon] = month.split('-').map(Number);
     const monthName = new Date(year, mon - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
-    // Build PDF
+    // Cycle period label
+    const cycleLabel = payroll.cycleStart && payroll.cycleEnd
+      ? `${new Date(payroll.cycleStart).toDateString()} – ${new Date(payroll.cycleEnd).toDateString()}`
+      : monthName;
+
     const doc = new PDFDocument({ margin: 50, size: 'A4' });
 
     res.setHeader('Content-Type', 'application/pdf');
@@ -109,7 +132,7 @@ const downloadPayslip = async (req, res) => {
     doc.rect(0, 0, doc.page.width, 90).fill('#1a1a2e');
     doc.fillColor('#ffffff').fontSize(24).font('Helvetica-Bold').text('PettyFlow', 50, 25);
     doc.fontSize(12).font('Helvetica').text('Salary Slip', 50, 55);
-    doc.fontSize(11).text(monthName, doc.page.width - 180, 40, { width: 130, align: 'right' });
+    doc.fontSize(10).text(cycleLabel, doc.page.width - 230, 40, { width: 180, align: 'right' });
 
     doc.fillColor('#000000').moveDown(3);
 
@@ -119,13 +142,18 @@ const downloadPayslip = async (req, res) => {
 
     const infoY = 130;
     doc.fontSize(10).font('Helvetica');
-    doc.text(`Name:`, 50, infoY).font('Helvetica-Bold').text(emp.name, 150, infoY);
-    doc.font('Helvetica').text(`Role:`, 50, infoY + 18).font('Helvetica-Bold').text(emp.role, 150, infoY + 18);
-    doc.font('Helvetica').text(`Joining Date:`, 50, infoY + 36).font('Helvetica-Bold').text(new Date(emp.joiningDate).toDateString(), 150, infoY + 36);
-    doc.font('Helvetica').text(`Pay Period:`, 320, infoY).font('Helvetica-Bold').text(monthName, 430, infoY);
+    doc.text('Name:', 50, infoY).font('Helvetica-Bold').text(emp.name, 150, infoY);
+    doc.font('Helvetica').text('Role:', 50, infoY + 18).font('Helvetica-Bold').text(emp.role, 150, infoY + 18);
+    doc.font('Helvetica').text('Joining Date:', 50, infoY + 36).font('Helvetica-Bold').text(new Date(emp.joiningDate).toDateString(), 150, infoY + 36);
+    doc.font('Helvetica').text('Pay Period:', 320, infoY).font('Helvetica-Bold').text(cycleLabel, 400, infoY, { width: 145 });
 
-    if (emp.bankDetails && emp.bankDetails.bankName) {
-      doc.font('Helvetica').text(`Bank:`, 320, infoY + 18).font('Helvetica-Bold').text(emp.bankDetails.bankName, 430, infoY + 18);
+    if (payroll.isProRated) {
+      doc.font('Helvetica').fillColor('#e67e22').text('★ Pro-rated salary', 320, infoY + 18).fillColor('#000000');
+    }
+
+    if (emp.bankDetails?.bankName) {
+      const bankRow = infoY + (payroll.isProRated ? 36 : 18);
+      doc.font('Helvetica').text('Bank:', 320, bankRow).font('Helvetica-Bold').text(emp.bankDetails.bankName, 400, bankRow);
     }
 
     // Attendance Summary
@@ -135,20 +163,21 @@ const downloadPayslip = async (req, res) => {
 
     doc.fontSize(10).font('Helvetica');
     const attData = [
-      ['Working Days', payroll.workingDays],
-      ['Days Present', payroll.presentDays],
-      ['Paid Leave', payroll.paidLeaveDays],
-      ['Half Days', payroll.halfDays],
-      ['Absent Days', payroll.absentDays],
+      ['Working Days',  payroll.workingDays],
+      ['Days Present',  payroll.presentDays],
+      ['Paid Leave',    payroll.paidLeaveDays],
+      ['Half Days',     payroll.halfDays],
+      ['Absent Days',   payroll.absentDays],
+      ...(payroll.isProRated ? [['Pro-rated Days', payroll.proRatedDays]] : []),
     ];
     attData.forEach(([label, val], i) => {
       const col = i < 3 ? 50 : 320;
       const row = i < 3 ? attY + 25 + i * 18 : attY + 25 + (i - 3) * 18;
-      doc.text(`${label}:`, col, row).font('Helvetica-Bold').text(String(val), col + 120, row).font('Helvetica');
+      doc.text(`${label}:`, col, row).font('Helvetica-Bold').text(String(val), col + 130, row).font('Helvetica');
     });
 
     // Earnings & Deductions
-    const earningsY = attY + 100;
+    const earningsY = attY + 110;
     doc.fontSize(13).font('Helvetica-Bold').text('Earnings', 50, earningsY);
     doc.text('Deductions', 320, earningsY);
     doc.moveTo(50, earningsY + 17).lineTo(545, earningsY + 17).strokeColor('#dddddd').stroke();
@@ -165,18 +194,33 @@ const downloadPayslip = async (req, res) => {
       earCol += 18;
     }
 
-    // Bonuses from adjustment details
-    payroll.adjustmentDetails.filter(a => a.type === 'bonus').forEach((adj) => {
+    payroll.adjustmentDetails.filter(a => a.type === 'bonus').forEach(adj => {
       doc.text(adj.label, 50, earCol).text(`₹${adj.amount.toLocaleString('en-IN')}`, 200, earCol, { width: 90, align: 'right' });
       earCol += 18;
     });
 
-    // Deductions
+    // Deductions column
     if (payroll.unpaidLeaveDeduction > 0) {
       doc.text('Unpaid Leave', 320, deductCol).text(`₹${payroll.unpaidLeaveDeduction.toLocaleString('en-IN')}`, 475, deductCol, { width: 70, align: 'right' });
       deductCol += 18;
     }
-    payroll.adjustmentDetails.filter(a => a.type === 'deduction').forEach((adj) => {
+    if (payroll.taxAmount > 0) {
+      doc.text('Income Tax', 320, deductCol).text(`₹${payroll.taxAmount.toLocaleString('en-IN')}`, 475, deductCol, { width: 70, align: 'right' });
+      deductCol += 18;
+    }
+    if (payroll.pfAmount > 0) {
+      doc.text('Provident Fund', 320, deductCol).text(`₹${payroll.pfAmount.toLocaleString('en-IN')}`, 475, deductCol, { width: 70, align: 'right' });
+      deductCol += 18;
+    }
+    if (payroll.professionalTax > 0) {
+      doc.text('Professional Tax', 320, deductCol).text(`₹${payroll.professionalTax.toLocaleString('en-IN')}`, 475, deductCol, { width: 70, align: 'right' });
+      deductCol += 18;
+    }
+    (payroll.otherDeductDetails || []).forEach(od => {
+      doc.text(od.label, 320, deductCol).text(`₹${od.amount.toLocaleString('en-IN')}`, 475, deductCol, { width: 70, align: 'right' });
+      deductCol += 18;
+    });
+    payroll.adjustmentDetails.filter(a => a.type === 'deduction').forEach(adj => {
       doc.text(adj.label, 320, deductCol).text(`₹${adj.amount.toLocaleString('en-IN')}`, 475, deductCol, { width: 70, align: 'right' });
       deductCol += 18;
     });
