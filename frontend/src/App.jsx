@@ -42,7 +42,7 @@ function EmpPublicRoute({ children }) {
 const toastStyle = {
   style: { background: '#1e2a4a', color: '#f1f5f9', border: '1px solid #2d3a5a' },
   success: { iconTheme: { primary: '#10b981', secondary: '#f1f5f9' } },
-  error:   { iconTheme: { primary: '#ef4444',  secondary: '#f1f5f9' } },
+  error: { iconTheme: { primary: '#ef4444', secondary: '#f1f5f9' } },
 };
 
 export default function App() {
@@ -53,23 +53,23 @@ export default function App() {
           <Toaster position="top-right" toastOptions={toastStyle} />
           <Routes>
             {/* Admin auth */}
-            <Route path="/login"    element={<PublicRoute><LoginPage /></PublicRoute>} />
+            <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
             <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
 
             {/* Admin dashboard */}
             <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
               <Route index element={<Navigate to="/dashboard" replace />} />
-              <Route path="dashboard"   element={<DashboardPage />} />
-              <Route path="employees"   element={<EmployeesPage />} />
-              <Route path="attendance"  element={<AttendancePage />} />
+              <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="employees" element={<EmployeesPage />} />
+              <Route path="attendance" element={<AttendancePage />} />
               <Route path="adjustments" element={<AdjustmentsPage />} />
-              <Route path="payroll"     element={<PayrollPage />} />
-              <Route path="settings"    element={<CompanySettingsPage />} />
+              <Route path="payroll" element={<PayrollPage />} />
+              <Route path="settings" element={<CompanySettingsPage />} />
             </Route>
 
             {/* Employee portal */}
-            <Route path="/employee/login"     element={<EmpPublicRoute><EmployeeLoginPage /></EmpPublicRoute>} />
-            <Route path="/employee/register"  element={<EmpPublicRoute><EmployeeRegisterPage /></EmpPublicRoute>} />
+            <Route path="/employee/login" element={<EmpPublicRoute><EmployeeLoginPage /></EmpPublicRoute>} />
+            <Route path="/employee/register" element={<EmpPublicRoute><EmployeeRegisterPage /></EmpPublicRoute>} />
             <Route path="/employee/dashboard" element={<EmpPrivateRoute><EmployeeDashboard /></EmpPrivateRoute>} />
 
             <Route path="*" element={<Navigate to="/dashboard" replace />} />

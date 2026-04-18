@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useEmployeeAuth } from '../../context/EmployeeAuthContext';
 import { employeeAuthAPI } from '../../services/api';
 import toast from 'react-hot-toast';
-import { Zap, Mail, Lock } from 'lucide-react';
+import { Zap, Mail, Lock, EyeOff, Eye } from 'lucide-react';
 
 export default function EmployeeLoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
@@ -68,7 +68,7 @@ export default function EmployeeLoginPage() {
                   required
                 />
                 <button type="button" onClick={() => setShowPass(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }}>
-                  {showPass ? '🙈' : '👁️'}
+                  {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>
             </div>
@@ -80,12 +80,6 @@ export default function EmployeeLoginPage() {
             New employee?{' '}
             <Link to="/employee/register" className="font-medium hover:underline" style={{ color: 'var(--accent)' }}>
               Register here
-            </Link>
-          </p>
-          <p className="mt-2 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
-            Are you an admin?{' '}
-            <Link to="/login" className="font-medium hover:underline" style={{ color: 'var(--text-secondary)' }}>
-              Admin login
             </Link>
           </p>
         </div>
