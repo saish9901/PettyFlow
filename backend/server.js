@@ -9,16 +9,21 @@ const app = express();
 
 // Middleware
 const allowedOrigins = [
-  process.env.FRONTEND_URL,           // e.g. https://payflow-xyz.onrender.com
+  process.env.FRONTEND_URL,           // e.g. https://payflow-frontend-hton.onrender.com
   'http://localhost:5173',            // local Vite dev
   'http://localhost:4173',            // local Vite preview
 ].filter(Boolean);
 
 app.use(cors({
   origin: (origin, callback) => {
-    // allow requests with no origin (mobile apps, curl, Render health checks)
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    callback(new Error(`CORS blocked: ${origin}`));
+    // No FRONTEND_URL set (misconfigured env) → open temporarily so app doesn't break
+    if (allowedOrigins.length <= 2) return callback(null, true);
+    // Allow requests with no origin (curl, Render health checks, mobile)
+    if (!origin) return callback(null, true);
+    // Allow known frontend origins
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+    // Block everything else with a clean rejection (not a 500)
+    return callback(null, false);
   },
   credentials: true,
 }));
