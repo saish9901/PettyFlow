@@ -27,7 +27,7 @@ app.use('/api/employee',         require('./routes/employeeData'));
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'PettyFlow API is running' });
+  res.json({ status: 'ok', message: 'PayFlow API is running' });
 });
 
 // Connect to MongoDB and start server

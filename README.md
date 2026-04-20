@@ -1,4 +1,4 @@
-# PettyFlow 🚀
+# PayFlow 🚀
 
 **One-click payroll management for small businesses (≤10 employees)**
 
@@ -102,7 +102,7 @@ GET  /api/payroll/:month/:employeeId/payslip
 ## Project Structure
 
 ```
-pettyFlow/
+payFlow/
 ├── backend/
 │   ├── controllers/   # Auth, Employees, Attendance, Overtime, Adjustments, Payroll
 │   ├── models/        # User, Employee, Attendance, Overtime, Adjustment, Payroll

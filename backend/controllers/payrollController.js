@@ -130,7 +130,7 @@ const downloadPayslip = async (req, res) => {
 
     // Header
     doc.rect(0, 0, doc.page.width, 90).fill('#1a1a2e');
-    doc.fillColor('#ffffff').fontSize(24).font('Helvetica-Bold').text('PettyFlow', 50, 25);
+    doc.fillColor('#ffffff').fontSize(24).font('Helvetica-Bold').text('PayFlow', 50, 25);
     doc.fontSize(12).font('Helvetica').text('Salary Slip', 50, 55);
     doc.fontSize(10).text(cycleLabel, doc.page.width - 230, 40, { width: 180, align: 'right' });
 
@@ -233,7 +233,7 @@ const downloadPayslip = async (req, res) => {
       .text(`₹${payroll.finalSalary.toLocaleString('en-IN')}`, 70, netY + 12, { width: 455, align: 'right' });
 
     doc.fillColor('#888888').fontSize(8).font('Helvetica')
-      .text(`Generated on ${new Date().toDateString()} · PettyFlow Payroll System`, 50, netY + 55, { width: 495, align: 'center' });
+      .text(`Generated on ${new Date().toDateString()} · PayFlow Payroll System`, 50, netY + 55, { width: 495, align: 'center' });
 
     doc.end();
   } catch (err) {

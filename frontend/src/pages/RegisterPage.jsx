@@ -48,7 +48,7 @@ export default function RegisterPage() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4" style={{ background: 'var(--accent)' }}>
             <Zap size={28} className="text-white" />
           </div>
-          <h1 className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>PettyFlow</h1>
+          <h1 className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>PayFlow</h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>Get started in minutes</p>
         </div>
 
