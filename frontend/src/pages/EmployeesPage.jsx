@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, X, Building2, IndianRupee } from 'lucide-react';
 import { format } from 'date-fns';
 import Portal from '../components/Portal';
+import { Skeleton, EmployeesSkeleton } from '../components/Skeletons';
 
 const EMPTY_FORM = {
   name: '', role: '', salary: '', salaryType: 'monthly',
@@ -155,16 +156,15 @@ export default function EmployeesPage() {
         </button>
       </div>
 
-      {loading ? (
-        <div className="text-center py-16" style={{ color: 'var(--text-secondary)' }}>Loading...</div>
-      ) : employees.length === 0 ? (
-        <div className="card text-center py-16">
-          <Building2 size={40} className="mx-auto mb-3" style={{ color: 'var(--text-secondary)' }} />
-          <p className="font-medium mb-1" style={{ color: 'var(--text-primary)' }}>No employees yet</p>
-          <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>Add your first team member</p>
-          <button onClick={() => setModal('add')} className="btn btn-primary mx-auto"><Plus size={15} /> Add Employee</button>
-        </div>
-      ) : (
+      <Skeleton loading={loading} name="employees" fallback={<EmployeesSkeleton />}>
+        {employees.length === 0 ? (
+          <div className="card text-center py-16">
+            <Building2 size={40} className="mx-auto mb-3" style={{ color: 'var(--text-secondary)' }} />
+            <p className="font-medium mb-1" style={{ color: 'var(--text-primary)' }}>No employees yet</p>
+            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>Add your first team member</p>
+            <button onClick={() => setModal('add')} className="btn btn-primary mx-auto"><Plus size={15} /> Add Employee</button>
+          </div>
+        ) : (
         <div className="card p-0">
           <div className="table-wrapper">
             <table>
@@ -220,8 +220,9 @@ export default function EmployeesPage() {
               </tbody>
             </table>
           </div>
-        </div>
-      )}
+          </div>
+        )}
+      </Skeleton>
 
       {modal && (
         <EmployeeModal

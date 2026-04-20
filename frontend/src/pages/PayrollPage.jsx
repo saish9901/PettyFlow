@@ -3,6 +3,7 @@ import { payrollAPI, employeeAPI } from '../services/api';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import { Download, TrendingUp, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
+import { Skeleton, PayrollSkeleton } from '../components/Skeletons';
 
 function PayslipRow({ record, month }) {
   const [expanded, setExpanded] = useState(false);
@@ -120,6 +121,7 @@ function PayslipRow({ record, month }) {
 export default function PayrollPage() {
   const [monthDate, setMonthDate] = useState(new Date());
   const [payroll, setPayroll] = useState({ data: [], totalPayroll: 0, count: 0 });
+  const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [activeCount, setActiveCount] = useState(0);
 
@@ -128,10 +130,12 @@ export default function PayrollPage() {
   const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
   const fetchPayroll = async () => {
+    setLoading(true);
     try {
       const res = await payrollAPI.getByMonth(month);
       setPayroll(res.data);
     } catch { setPayroll({ data: [], totalPayroll: 0, count: 0 }); }
+    finally { setLoading(false); }
   };
 
   useEffect(() => {
@@ -176,20 +180,21 @@ export default function PayrollPage() {
         </div>
       </div>
 
-      {!payrollGenerated ? (
-        <div className="card text-center py-16">
-          <AlertTriangle size={40} className="mx-auto mb-3" style={{ color: 'var(--warning)' }} />
-          <p className="font-semibold text-lg mb-1" style={{ color: 'var(--text-primary)' }}>No payroll generated</p>
-          <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
-            {activeCount === 0 ? 'Add active employees first.' : `Click "Generate Payroll" to calculate salaries for all ${activeCount} active employees.`}
-          </p>
-          {activeCount > 0 && (
-            <button onClick={handleGenerate} disabled={generating} className="btn btn-primary mx-auto">
-              <TrendingUp size={15} /> Generate Payroll for {monthLabel}
-            </button>
-          )}
-        </div>
-      ) : (
+      <Skeleton loading={loading} name="payroll" fallback={<PayrollSkeleton />}>
+        {!payrollGenerated ? (
+          <div className="card text-center py-16">
+            <AlertTriangle size={40} className="mx-auto mb-3" style={{ color: 'var(--warning)' }} />
+            <p className="font-semibold text-lg mb-1" style={{ color: 'var(--text-primary)' }}>No payroll generated</p>
+            <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
+              {activeCount === 0 ? 'Add active employees first.' : `Click "Generate Payroll" to calculate salaries for all ${activeCount} active employees.`}
+            </p>
+            {activeCount > 0 && (
+              <button onClick={handleGenerate} disabled={generating} className="btn btn-primary mx-auto">
+                <TrendingUp size={15} /> Generate Payroll for {monthLabel}
+              </button>
+            )}
+          </div>
+        ) : (
         <div className="card p-0">
           <div className="flex items-center justify-between p-5" style={{ borderBottom: '1px solid var(--border)' }}>
             <h2 className="font-semibold" style={{ color: 'var(--text-primary)' }}>{monthLabel} Salary Sheet</h2>
@@ -228,8 +233,9 @@ export default function PayrollPage() {
               <p className="text-3xl font-bold mt-1" style={{ color: 'var(--text-primary)' }}>{fmt(payroll.totalPayroll)}</p>
             </div>
           </div>
-        </div>
-      )}
+          </div>
+        )}
+      </Skeleton>
     </div>
   );
 }

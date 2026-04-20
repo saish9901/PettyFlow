@@ -3,6 +3,7 @@ import { employeeAPI, attendanceAPI } from '../services/api';
 import toast from 'react-hot-toast';
 import { format, getDaysInMonth, startOfMonth, getDay } from 'date-fns';
 import { ChevronLeft, ChevronRight, Save } from 'lucide-react';
+import { Skeleton, AttendanceSkeleton } from '../components/Skeletons';
 
 const STATUS_OPTIONS = [
   { value: 'present', label: 'P', color: '#10b981', title: 'Present' },
@@ -35,6 +36,7 @@ export default function AttendancePage() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [saving, setSaving] = useState(false);
   const [changes, setChanges] = useState({});
+  const [loading, setLoading] = useState(true);
 
   const month = format(currentDate, 'yyyy-MM');
   const year = currentDate.getFullYear();
@@ -44,7 +46,11 @@ export default function AttendancePage() {
   const days = Array.from({ length: totalDays }, (_, i) => i + 1);
 
   useEffect(() => {
-    employeeAPI.getAll().then(r => setEmployees(r.data.data.filter(e => e.isActive))).catch(() => {});
+    setLoading(true);
+    employeeAPI.getAll()
+      .then(r => setEmployees(r.data.data.filter(e => e.isActive)))
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -144,72 +150,74 @@ export default function AttendancePage() {
         ))}
       </div>
 
-      {employees.length === 0 ? (
-        <div className="card text-center py-12" style={{ color: 'var(--text-secondary)' }}>No active employees found.</div>
-      ) : (
-        <div className="card p-0 overflow-hidden">
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ minWidth: `${100 + employees.length > 0 ? days.length * 38 + 300 : 600}px` }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  <th style={{ minWidth: 160, position: 'sticky', left: 0, background: 'var(--bg-card)', zIndex: 2 }}>Employee</th>
-                  {days.map(d => (
-                    <th key={d} style={{
-                      minWidth: 36, padding: '8px 4px', textAlign: 'center', fontSize: 11,
-                      color: isWeekend(d) ? 'var(--text-secondary)' : 'inherit',
-                      opacity: isWeekend(d) ? 0.5 : 1,
-                    }}>
-                      <div>{d}</div>
-                      <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>{format(new Date(year, mon, d), 'EEE').slice(0,1)}</div>
-                    </th>
-                  ))}
-                  <th style={{ minWidth: 180, fontSize: 11 }}>Summary</th>
-                </tr>
-              </thead>
-              <tbody>
-                {employees.map(emp => {
-                  const summary = monthSummary(emp._id);
-                  return (
-                    <tr key={emp._id}>
-                      <td style={{ position: 'sticky', left: 0, background: 'var(--bg-card)', zIndex: 1 }}>
-                        <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
-                            style={{ background: 'var(--accent)' }}>{emp.name.charAt(0).toUpperCase()}</div>
-                          <div>
-                            <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{emp.name}</p>
-                            <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{emp.role}</p>
+      <Skeleton loading={loading} name="attendance" fallback={<AttendanceSkeleton />}>
+        {employees.length === 0 ? (
+          <div className="card text-center py-12" style={{ color: 'var(--text-secondary)' }}>No active employees found.</div>
+        ) : (
+          <div className="card p-0 overflow-hidden">
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ minWidth: `${100 + employees.length > 0 ? days.length * 38 + 300 : 600}px` }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                    <th style={{ minWidth: 160, position: 'sticky', left: 0, background: 'var(--bg-card)', zIndex: 2 }}>Employee</th>
+                    {days.map(d => (
+                      <th key={d} style={{
+                        minWidth: 36, padding: '8px 4px', textAlign: 'center', fontSize: 11,
+                        color: isWeekend(d) ? 'var(--text-secondary)' : 'inherit',
+                        opacity: isWeekend(d) ? 0.5 : 1,
+                      }}>
+                        <div>{d}</div>
+                        <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>{format(new Date(year, mon, d), 'EEE').slice(0,1)}</div>
+                      </th>
+                    ))}
+                    <th style={{ minWidth: 180, fontSize: 11 }}>Summary</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {employees.map(emp => {
+                    const summary = monthSummary(emp._id);
+                    return (
+                      <tr key={emp._id}>
+                        <td style={{ position: 'sticky', left: 0, background: 'var(--bg-card)', zIndex: 1 }}>
+                          <div className="flex items-center gap-2">
+                            <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
+                              style={{ background: 'var(--accent)' }}>{emp.name.charAt(0).toUpperCase()}</div>
+                            <div>
+                              <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{emp.name}</p>
+                              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{emp.role}</p>
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                      {days.map(d => (
-                        <td key={d} style={{ padding: '6px 4px', textAlign: 'center', opacity: isWeekend(d) ? 0.3 : 1 }}>
-                          {isWeekend(d)
-                            ? <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>—</span>
-                            : <StatusCell status={getStatus(emp._id, d)} onClick={() => cycleStatus(emp._id, d)} />}
                         </td>
-                      ))}
-                      <td>
-                        <div className="flex gap-1.5 flex-wrap">
-                          {[
-                            { key: 'present', label: 'P', color: '#10b981' },
-                            { key: 'absent', label: 'A', color: '#ef4444' },
-                            { key: 'paid_leave', label: 'PL', color: '#6366f1' },
-                            { key: 'half_day', label: 'H', color: '#f59e0b' },
-                          ].map(({ key, label, color }) => (
-                            <span key={key} className="text-xs px-1.5 py-0.5 rounded font-medium" style={{ background: color + '22', color }}>
-                              {label}: {summary[key]}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        {days.map(d => (
+                          <td key={d} style={{ padding: '6px 4px', textAlign: 'center', opacity: isWeekend(d) ? 0.3 : 1 }}>
+                            {isWeekend(d)
+                              ? <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>—</span>
+                              : <StatusCell status={getStatus(emp._id, d)} onClick={() => cycleStatus(emp._id, d)} />}
+                          </td>
+                        ))}
+                        <td>
+                          <div className="flex gap-1.5 flex-wrap">
+                            {[
+                              { key: 'present', label: 'P', color: '#10b981' },
+                              { key: 'absent', label: 'A', color: '#ef4444' },
+                              { key: 'paid_leave', label: 'PL', color: '#6366f1' },
+                              { key: 'half_day', label: 'H', color: '#f59e0b' },
+                            ].map(({ key, label, color }) => (
+                              <span key={key} className="text-xs px-1.5 py-0.5 rounded font-medium" style={{ background: color + '22', color }}>
+                                {label}: {summary[key]}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Skeleton>
     </div>
   );
 }
