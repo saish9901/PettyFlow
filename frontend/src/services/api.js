@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+// In production (Render), VITE_API_URL = 'https://payflow-backend-i89k.onrender.com/api'
+// In local dev, falls back to '/api' which is proxied by Vite to localhost:5000
+const BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
 // Admin Axios instance (uses 'token' key)
-const api = axios.create({ baseURL: '/api' });
+const api = axios.create({ baseURL: BASE_URL });
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -9,7 +13,7 @@ api.interceptors.request.use((config) => {
 });
 
 // Employee Axios instance (uses 'emp_token' key)
-const empApi = axios.create({ baseURL: '/api' });
+const empApi = axios.create({ baseURL: BASE_URL });
 empApi.interceptors.request.use((config) => {
   const token = localStorage.getItem('emp_token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
