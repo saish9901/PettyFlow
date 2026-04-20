@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import { LogOut, Wallet, Lock, LayoutDashboard, CheckCircle, Zap } from 'lucide-react';
 import Portal from '../../components/Portal';
+import { Skeleton, MobileEmployeeSkeleton } from '../../components/Skeletons';
 
 // ─── Shared attendance config ────────────────────────────────────────────────
 const ACTIONS = [
@@ -136,20 +137,6 @@ export default function MobileEmployeeDashboard() {
 
   const currentStatusInfo = ACTIONS.find(a => a.status === todayStatus);
 
-  // ── Loading state ──────────────────────────────────────────────────────────
-  if (loading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4"
-        style={{ background: 'var(--bg-primary)' }}>
-        <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
-          style={{ background: 'var(--accent)' }}>
-          <Zap size={22} className="text-white" />
-        </div>
-        <p className="text-sm animate-pulse" style={{ color: 'var(--text-secondary)' }}>Loading...</p>
-      </div>
-    );
-  }
-
   const empDetail = profile?.employee;
   const canMark   = !!empDetail?._id;
 
@@ -188,6 +175,7 @@ export default function MobileEmployeeDashboard() {
       </header>
 
       {/* ── Scrollable body ── */}
+      <Skeleton loading={loading} name="mobile-employee" className="flex-1" fallback={<MobileEmployeeSkeleton />}>
       <div className="flex-1 px-4 py-5 space-y-4 overflow-y-auto">
 
         {/* ── Today's status card ── */}
@@ -312,6 +300,7 @@ export default function MobileEmployeeDashboard() {
         </div>
 
       </div>
+      </Skeleton>
 
       {/* ── Fixed bottom navigation ── */}
       <div className="px-4 pb-8 pt-3 space-y-2.5"

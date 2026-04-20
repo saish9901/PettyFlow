@@ -1,6 +1,122 @@
 import { Skeleton } from 'boneyard-js/react';
 export { Skeleton };
 
+// ─── Company Settings ─────────────────────────────────────────────────────────
+export function SettingsSkeleton() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: '42rem' }}>
+      {/* 4 section cards */}
+      {[2, 2, 2, 1].map((cols, i) => (
+        <div key={i} className="card">
+          <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <Bone width="38%" height={15} />
+            <Bone width="60%" height={11} />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+            {[...Array(cols)].map((_, j) => (
+              <div key={j} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <Bone width="55%" height={12} />
+                <Bone width="100%" height={42} radius={8} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      {/* Save button */}
+      <Bone width={140} height={40} radius={8} />
+    </div>
+  );
+}
+
+// ─── Employee Desktop Dashboard ───────────────────────────────────────────────
+export function EmployeeDashboardSkeleton() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* 4 stat cards in 2-column grid */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
+            <Bone width={40} height={40} radius={12} />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <Bone width="55%" height={10} />
+              <Bone width="70%" height={14} />
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* Payslip summary card */}
+      <div className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+          <Bone width="35%" height={16} />
+          <Bone width={70} height={28} radius={6} />
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
+          {[...Array(4)].map((_, i) => (
+            <div key={i} style={{ padding: 12, borderRadius: 8, background: 'var(--bg-elevated)', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <Bone width="55%" height={10} />
+              <Bone width="72%" height={16} />
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Salary history */}
+      <div className="card">
+        <div style={{ marginBottom: 12 }}><Bone width="35%" height={16} /></div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {[...Array(3)].map((_, i) => (
+            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderRadius: 8, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+              <Bone width="45%" height={13} />
+              <Bone width="22%" height={13} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Mobile Employee Dashboard ────────────────────────────────────────────────
+export function MobileEmployeeSkeleton() {
+  return (
+    <div style={{ flex: 1, padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 16, overflowY: 'auto' }}>
+      {/* Today's Status card */}
+      <div className="card" style={{ padding: '18px 20px' }}>
+        <div style={{ marginBottom: 12 }}><Bone width="36%" height={11} /></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+          <Bone width={36} height={36} radius={8} />
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <Bone width="50%" height={14} />
+            <Bone width="70%" height={11} />
+          </div>
+        </div>
+      </div>
+      {/* Mark Attendance 2x2 grid */}
+      <div className="card" style={{ padding: '18px 20px' }}>
+        <div style={{ marginBottom: 12 }}><Bone width="44%" height={11} /></div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          {[...Array(4)].map((_, i) => (
+            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '18px 12px', borderRadius: 14, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+              <Bone width={36} height={36} radius={8} />
+              <Bone width="60%" height={13} />
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Salary Status card */}
+      <div className="card" style={{ padding: '16px 20px' }}>
+        <div style={{ marginBottom: 12 }}><Bone width="36%" height={11} /></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Bone width={40} height={40} radius={12} />
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <Bone width="45%" height={14} />
+            <Bone width="66%" height={11} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Single shimmer block — the base unit of all skeletons */
 function Bone({ width = '100%', height = 14, radius = 6 }) {
   return (

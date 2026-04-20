@@ -11,6 +11,7 @@ import {
 import Portal from '../../components/Portal';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import MobileEmployeeDashboard from './MobileEmployeeDashboard';
+import { Skeleton, EmployeeDashboardSkeleton } from '../../components/Skeletons';
 
 // Attendance status config
 const STATUS_CONFIG = {
@@ -235,14 +236,6 @@ export default function EmployeeDashboard() {
   const monthLabel = format(new Date(selectedMonth + '-01'), 'MMMM yyyy');
   const isCurrentMonth = selectedMonth === format(today, 'yyyy-MM');
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
-        <p style={{ color: 'var(--text-secondary)' }}>Loading...</p>
-      </div>
-    );
-  }
-
   const empDetail = profile?.employee;
   const empAuth   = profile?.auth;
   const salaryDay = profile?.companySettings?.salaryDay || 1;
@@ -295,6 +288,9 @@ export default function EmployeeDashboard() {
           ))}
         </div>
 
+        {/* ─── TAB CONTENT with skeleton ─── */}
+        <Skeleton loading={loading} name="employee-dashboard" fallback={<EmployeeDashboardSkeleton />}>
+        <div>
         {/* ─── OVERVIEW TAB ─── */}
         {activeTab === 'overview' && (
           <div className="space-y-4">
@@ -508,7 +504,8 @@ export default function EmployeeDashboard() {
               </div>
             )}
           </div>
-        )}
+        )}        </div>
+        </Skeleton>
       </div>
 
       {showLogout && <LogoutModal onConfirm={handleLogout} onCancel={() => setShowLogout(false)} />}

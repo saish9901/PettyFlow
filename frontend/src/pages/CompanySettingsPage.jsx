@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { companySettingsAPI } from '../services/api';
 import toast from 'react-hot-toast';
 import { Settings, Save, Info } from 'lucide-react';
+import { Skeleton, SettingsSkeleton } from '../components/Skeletons';
 
 function SectionTitle({ title, subtitle }) {
   return (
@@ -96,13 +97,6 @@ export default function CompanySettingsPage() {
     return s[(v-20)%10] || s[v] || s[0];
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <p style={{ color: 'var(--text-secondary)' }}>Loading settings...</p>
-      </div>
-    );
-  }
 
   return (
     <div>
@@ -116,6 +110,7 @@ export default function CompanySettingsPage() {
         </div>
       </div>
 
+      <Skeleton loading={loading} name="settings" fallback={<SettingsSkeleton />}>
       <form onSubmit={handleSave} className="space-y-6 max-w-2xl">
 
         {/* Salary Cycle */}
@@ -215,6 +210,7 @@ export default function CompanySettingsPage() {
           <Save size={16} /> {saving ? 'Saving...' : 'Save Settings'}
         </button>
       </form>
+      </Skeleton>
     </div>
   );
 }
