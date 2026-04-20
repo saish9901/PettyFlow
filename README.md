@@ -1,17 +1,19 @@
 # PayFlow 🚀
 
-**One-click payroll management for small businesses (≤10 employees)**
+**Payroll management for small businesses — built with the MERN stack**
+
+Live: [payflow-frontend-hton.onrender.com](https://payflow-frontend-hton.onrender.com)
 
 ---
 
 ## Tech Stack
 
 - **Backend**: Node.js, Express, MongoDB (Mongoose), JWT auth, PDFKit
-- **Frontend**: React (Vite), Tailwind CSS v4, React Router, Axios
+- **Frontend**: React (Vite), Tailwind CSS v4, React Router, Axios, boneyard-js
 
 ---
 
-## Getting Started
+## Getting Started (Local)
 
 ### Prerequisites
 
@@ -21,22 +23,17 @@
 ### 1. Backend
 
 ```bash
-# From project root
-npm install        # Already done
-npm run dev        # Starts Express on http://localhost:5000
+npm install
+npm run dev        # http://localhost:5000
 ```
-
-The backend `.env` file is pre-configured. Update `MONGO_URI` and `JWT_SECRET` as needed.
 
 ### 2. Frontend
 
 ```bash
 cd frontend
-npm install        # Already done
-npm run dev        # Starts Vite on http://localhost:5173
+npm install
+npm run dev        # http://localhost:5173
 ```
-
-Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ---
 
@@ -44,14 +41,17 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 | Feature | Description |
 |---|---|
-| 🔐 Auth | JWT-based register/login |
+| 🔐 Auth | JWT-based register/login for companies and employees |
 | 👥 Employees | Full CRUD, active/inactive toggle, bank details |
 | 📅 Attendance | Monthly calendar, click-to-cycle status (P/A/PL/H), bulk save |
-| ⏱ Overtime | Per-employee monthly overtime, auto or manual rate |
+| ⏱ Overtime | Per-employee monthly overtime hours, auto or manual rate |
 | 💰 Adjustments | Flexible bonuses & deductions per employee per month |
-| 🧮 Payroll Engine | One-click generation with full formula breakdown |
+| 🧮 Payroll Engine | One-click generation with pro-rated salary for mid-cycle joiners |
 | 📄 Payslips | Downloadable PDF with full salary breakdown |
-| 📊 Dashboard | Stats overview + quick generate |
+| 📊 Dashboard | Stats overview + payroll summary |
+| ⚙️ Settings | Configure salary cycle, working days, statutory deductions |
+| 📱 Employee Portal | Mobile-optimized dashboard for daily attendance marking |
+| 💀 Skeleton Loading | boneyard-js shimmer screens on all data-fetching pages |
 
 ---
 
@@ -63,11 +63,14 @@ finalSalary = baseSalary
             + overtimePay
             + bonuses
             - deductions
+            - taxAmount
+            - pfAmount
+            - professionalTax
 ```
 
-Where:
-- `perDaySalary = monthlySalary / workingDays` (Mon–Sat = 26 days)
-- `hourlyRate = monthlySalary / (workingDays × 8)`
+- `perDaySalary = monthlySalary / workingDays`
+- `hourlyRate = monthlySalary / (workingDays × workingHoursPerDay)`
+- Pro-rating applied automatically for mid-cycle joiners
 
 ---
 
@@ -82,7 +85,7 @@ GET/POST       /api/employees
 PUT/DELETE     /api/employees/:id
 
 POST /api/attendance          (bulk save)
-GET  /api/attendance?month=   (all employees)
+GET  /api/attendance?month=
 GET  /api/attendance/:empId
 
 POST /api/overtime
@@ -94,7 +97,16 @@ DELETE /api/adjustments/:id
 
 POST /api/payroll/generate
 GET  /api/payroll/:month
-GET  /api/payroll/:month/:employeeId/payslip
+GET  /api/payroll/:month/:employeeId/payslip  (PDF download)
+
+GET/PUT /api/company-settings
+
+POST /api/employee-auth/login
+GET  /api/employee-data/me
+GET  /api/employee-data/attendance/:month
+POST /api/employee-data/attendance
+GET  /api/employee-data/payslip/:month
+GET  /api/employee-data/payroll-months
 ```
 
 ---
@@ -104,18 +116,36 @@ GET  /api/payroll/:month/:employeeId/payslip
 ```
 payFlow/
 ├── backend/
-│   ├── controllers/   # Auth, Employees, Attendance, Overtime, Adjustments, Payroll
-│   ├── models/        # User, Employee, Attendance, Overtime, Adjustment, Payroll
+│   ├── controllers/   # Auth, Employees, Attendance, Overtime, Adjustments, Payroll, Settings
+│   ├── models/        # User, Employee, Attendance, Overtime, Adjustment, Payroll, CompanySettings
 │   ├── routes/        # Express routers
 │   ├── middleware/    # JWT auth middleware
 │   ├── services/      # payrollService.js – core calculation logic
 │   └── server.js
 ├── frontend/
 │   └── src/
-│       ├── pages/     # Dashboard, Employees, Attendance, Adjustments, Payroll
-│       ├── components/# Layout (sidebar)
-│       ├── context/   # AuthContext
-│       └── services/  # api.js (Axios)
-├── package.json       # Backend deps + scripts
+│       ├── pages/           # Dashboard, Employees, Attendance, Payroll, Settings
+│       │   └── employee/    # EmployeeDashboard, MobileEmployeeDashboard, Login
+│       ├── components/      # Skeletons, Layout, Portal
+│       ├── context/         # AuthContext, EmployeeAuthContext
+│       └── services/        # api.js (Axios)
+├── package.json
 └── README.md
 ```
+
+---
+
+## Deployment
+
+Hosted on [Render.com](https://render.com) with MongoDB Atlas.
+
+| Service | URL |
+|---|---|
+| Frontend | `https://payflow-frontend-hton.onrender.com` |
+| Backend | `https://payflow-backend-i89k.onrender.com` |
+
+**Required env vars:**
+
+Backend: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRE`, `FRONTEND_URL`, `NODE_ENV`
+
+Frontend: `VITE_API_URL`
