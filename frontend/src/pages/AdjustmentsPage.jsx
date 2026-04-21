@@ -44,7 +44,7 @@ function AdjustmentModal({ employees, month, onClose, onSaved }) {
                 {employees.map(e => <option key={e._id} value={e._id}>{e.name} – {e.role}</option>)}
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="form-group">
                 <label className="form-label">Type *</label>
                 <select className="form-input form-select" value={form.type} onChange={e => setForm(p => ({ ...p, type: e.target.value, label: '' }))}>
@@ -126,7 +126,7 @@ function OvertimeModal({ employees, month, onClose, onSaved }) {
                 {employees.map(e => <option key={e._id} value={e._id}>{e.name} – {e.role}</option>)}
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="form-group">
                 <label className="form-label">Extra Hours *</label>
                 <input className="form-input" type="number" min="0" step="0.5" placeholder="e.g. 12" value={form.hours} onChange={e => setForm(p => ({ ...p, hours: e.target.value }))} required />
@@ -190,12 +190,12 @@ export default function AdjustmentsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Adjustments & Overtime</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Bonuses, deductions, and overtime for {monthLabel}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <input type="month" className="form-input"
             value={month}
             onChange={e => setMonthDate(new Date(e.target.value + '-01'))} />

@@ -65,7 +65,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
             Good {getGreeting()}, {user?.name?.split(' ')[0]}!
@@ -74,7 +74,7 @@ export default function DashboardPage() {
             {currentMonthLabel} payroll overview
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2">
           <button onClick={() => navigate('/payroll')} className="btn btn-secondary">
             View Payroll <ArrowRight size={15} />
           </button>

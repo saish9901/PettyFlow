@@ -6,9 +6,9 @@ import { configureBoneyard } from 'boneyard-js/react'
 
 // Configure boneyard globally for the dark theme
 configureBoneyard({
-  color:     'rgba(255,255,255,0.06)',
+  color: 'rgba(255,255,255,0.06)',
   darkColor: 'rgba(255,255,255,0.06)',
-  animate:   'shimmer',
+  animate: 'shimmer',
 })
 
 createRoot(document.getElementById('root')).render(

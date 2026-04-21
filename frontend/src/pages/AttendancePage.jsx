@@ -8,7 +8,7 @@ import { Skeleton, AttendanceSkeleton } from '../components/Skeletons';
 const STATUS_OPTIONS = [
   { value: 'present', label: 'P', color: '#10b981', title: 'Present' },
   { value: 'absent', label: 'A', color: '#ef4444', title: 'Absent' },
-  { value: 'paid_leave', label: 'PL', color: '#6366f1', title: 'Paid Leave' },
+  { value: 'paid_leave', label: 'PL', color: '#374151', title: 'Paid Leave' },
   { value: 'half_day', label: 'H', color: '#f59e0b', title: 'Half Day' },
 ];
 
@@ -121,13 +121,13 @@ export default function AttendancePage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Attendance</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Click cells to cycle: P → A → PL → H</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 p-1" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8 }}>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 p-1" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8 }}>
             <button onClick={prevMonth} className="btn btn-sm btn-secondary p-1.5"><ChevronLeft size={15} /></button>
             <span className="px-2 font-medium text-sm" style={{ color: 'var(--text-primary)' }}>{format(currentDate, 'MMMM yyyy')}</span>
             <button onClick={nextMonth} className="btn btn-sm btn-secondary p-1.5"><ChevronRight size={15} /></button>
@@ -200,7 +200,7 @@ export default function AttendancePage() {
                             {[
                               { key: 'present', label: 'P', color: '#10b981' },
                               { key: 'absent', label: 'A', color: '#ef4444' },
-                              { key: 'paid_leave', label: 'PL', color: '#6366f1' },
+                              { key: 'paid_leave', label: 'PL', color: '#374151' },
                               { key: 'half_day', label: 'H', color: '#f59e0b' },
                             ].map(({ key, label, color }) => (
                               <span key={key} className="text-xs px-1.5 py-0.5 rounded font-medium" style={{ background: color + '22', color }}>

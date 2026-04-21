@@ -17,7 +17,7 @@ import { Skeleton, EmployeeDashboardSkeleton } from '../../components/Skeletons'
 const STATUS_CONFIG = {
   present:    { label: 'Present',    short: 'P',  color: '#10b981', bg: 'rgba(16,185,129,0.12)',  badgeClass: 'badge-green' },
   absent:     { label: 'Absent',     short: 'A',  color: '#ef4444', bg: 'rgba(239,68,68,0.12)',   badgeClass: 'badge-red'   },
-  paid_leave: { label: 'Paid Leave', short: 'PL', color: '#6366f1', bg: 'rgba(99,102,241,0.12)',  badgeClass: 'badge-blue'  },
+  paid_leave: { label: 'Paid Leave', short: 'PL', color: '#374151', bg: 'rgba(55,65,81,0.08)',  badgeClass: 'badge-gray'  },
   half_day:   { label: 'Half Day',   short: 'H',  color: '#f59e0b', bg: 'rgba(245,158,11,0.12)', badgeClass: 'badge-yellow'},
 };
 
@@ -70,8 +70,8 @@ function SalaryLocked({ salaryDay }) {
   return (
     <div className="card flex flex-col items-center text-center py-12">
       <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-        style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.25)' }}>
-        <Lock size={28} style={{ color: 'var(--accent)' }} />
+        style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+        <Lock size={28} style={{ color: 'var(--text-secondary)' }} />
       </div>
       <h2 className="text-lg font-bold mb-2" style={{ color: 'var(--text-primary)' }}>Salary Not Yet Released</h2>
       <p className="text-sm max-w-xs" style={{ color: 'var(--text-secondary)' }}>

@@ -116,7 +116,7 @@ export default function CompanySettingsPage() {
         {/* Salary Cycle */}
         <div className="card">
           <SectionTitle title="Salary Cycle" subtitle="Defines the payroll period and when employees can view their payslip" />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField
               label="Salary Day"
               hint={`Payroll will be released on this day each month. ${previewCycle()}`}
@@ -129,8 +129,8 @@ export default function CompanySettingsPage() {
               />
             </FormField>
             <div className="p-3 rounded-lg flex items-start gap-2 col-span-1 self-end mb-1"
-              style={{ background: 'var(--accent-light)', border: '1px solid rgba(99,102,241,0.25)' }}>
-              <Info size={15} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--accent)' }} />
+              style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+              <Info size={15} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--text-secondary)' }} />
               <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                 Employees will see their payslip only on or after this date each month.
               </p>
@@ -141,7 +141,7 @@ export default function CompanySettingsPage() {
         {/* Working Hours */}
         <div className="card">
           <SectionTitle title="Working Days & Hours" subtitle="Used for per-day salary calculation and overtime rates" />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField label="Working Days / Month" hint="Standard: 26 (Mon–Sat). Used as the salary divisor.">
               <input className="form-input" type="number" min="1" max="31" value={form.workingDaysPerMonth} onChange={set('workingDaysPerMonth')} />
             </FormField>
@@ -154,7 +154,7 @@ export default function CompanySettingsPage() {
         {/* Statutory Deductions */}
         <div className="card">
           <SectionTitle title="Statutory Deductions" subtitle="Applied as a percentage of base salary during payroll generation" />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField label="Income Tax %" hint="Leave 0 to skip.">
               <div className="relative">
                 <input className="form-input" type="number" min="0" max="100" step="0.01" value={form.taxPercentage} onChange={set('taxPercentage')} />
@@ -189,9 +189,9 @@ export default function CompanySettingsPage() {
               ))}
             </div>
           )}
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-2">
             <input
-              className="form-input flex-1"
+              className="form-input flex-1 min-w-0"
               placeholder="Label (e.g. ESI)"
               value={newDeduct.label}
               onChange={e => setNewDeduct(p => ({ ...p, label: e.target.value }))}

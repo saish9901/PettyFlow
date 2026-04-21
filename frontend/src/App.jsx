@@ -40,9 +40,17 @@ function EmpPublicRoute({ children }) {
 }
 
 const toastStyle = {
-  style: { background: '#1e2a4a', color: '#f1f5f9', border: '1px solid #2d3a5a' },
-  success: { iconTheme: { primary: '#10b981', secondary: '#f1f5f9' } },
-  error: { iconTheme: { primary: '#ef4444', secondary: '#f1f5f9' } },
+  style: {
+    background: '#ffffff',
+    color: '#000000',
+    border: '1px solid #e5e7eb',
+    borderRadius: '10px',
+    fontSize: '14px',
+    fontFamily: "'Geist', system-ui, sans-serif",
+    boxShadow: '0 1px 6px rgba(0,0,0,0.08)',
+  },
+  success: { iconTheme: { primary: '#16a34a', secondary: '#ffffff' } },
+  error:   { iconTheme: { primary: '#dc2626', secondary: '#ffffff' } },
 };
 
 export default function App() {

@@ -60,10 +60,10 @@ export default function EmployeeRegisterPage() {
           <h2 className="text-xl font-semibold mb-6" style={{ color: 'var(--text-primary)' }}>Create Employee Account</h2>
 
           {/* Invite code callout */}
-          <div className="mb-5 p-3 rounded-lg flex items-start gap-3" style={{ background: 'var(--accent-light)', border: '1px solid rgba(99,102,241,0.3)' }}>
-            <Hash size={16} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--accent)' }} />
+          <div className="mb-5 p-3 rounded-lg flex items-start gap-3" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+            <Hash size={16} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--text-secondary)' }} />
             <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-              Ask your employer for their <strong style={{ color: 'var(--accent)' }}>Invite Code</strong>. It links your account to the right business automatically.
+              Ask your employer for their <strong style={{ color: 'var(--text-primary)' }}>Invite Code</strong>. It links your account to the right business automatically.
             </p>
           </div>
 
@@ -76,7 +76,7 @@ export default function EmployeeRegisterPage() {
             <div className="form-group">
               <label className="form-label">Employer Invite Code *</label>
               <div className="relative">
-                <Hash size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--accent)' }} />
+                <Hash size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} />
                 <input
                   className="form-input form-input-icon font-mono tracking-widest uppercase"
                   placeholder="e.g. A1B2C3"

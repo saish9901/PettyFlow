@@ -79,7 +79,7 @@ function PayslipRow({ record, month }) {
         </td>
       </tr>
       {expanded && (
-        <tr style={{ background: 'rgba(99,102,241,0.04)' }}>
+        <tr style={{ background: '#f9fafb' }}>
           <td colSpan={8} className="p-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-3 rounded-lg" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
@@ -160,14 +160,14 @@ export default function PayrollPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Payroll</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
             {payrollGenerated ? `${payroll.count} employees · Total ${fmt(payroll.totalPayroll)}` : `Generate payroll for ${monthLabel}`}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <input type="month" className="form-input"
             value={month}
             onChange={e => setMonthDate(new Date(e.target.value + '-01'))} />

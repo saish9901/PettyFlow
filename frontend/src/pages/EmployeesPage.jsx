@@ -48,7 +48,7 @@ function EmployeeModal({ employee, onClose, onSaved }) {
             <button onClick={onClose} className="btn btn-sm btn-secondary p-1.5"><X size={16} /></button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="form-group">
                 <label className="form-label">Full Name *</label>
                 <input className="form-input" value={form.name} onChange={set('name')} placeholder="John Doe" required />
@@ -58,7 +58,7 @@ function EmployeeModal({ employee, onClose, onSaved }) {
                 <input className="form-input" value={form.role} onChange={set('role')} placeholder="Developer" required />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="form-group">
                 <label className="form-label">Salary (₹) *</label>
                 <input className="form-input" type="number" min="0" value={form.salary} onChange={set('salary')} placeholder="30000" required />
@@ -77,7 +77,7 @@ function EmployeeModal({ employee, onClose, onSaved }) {
             </div>
 
             <p className="text-xs font-semibold uppercase tracking-wider mt-2" style={{ color: 'var(--text-secondary)' }}>Bank Details (Optional)</p>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="form-group">
                 <label className="form-label">Account Number</label>
                 <input className="form-input" value={form.bankDetails.accountNumber || ''} onChange={setBank('accountNumber')} placeholder="123456789012" />
@@ -146,12 +146,12 @@ export default function EmployeesPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Employees</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{employees.length} employees · {employees.filter(e=>e.isActive).length} active</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setModal('add')}>
+        <button className="btn btn-primary self-start sm:self-auto" onClick={() => setModal('add')}>
           <Plus size={16} /> Add Employee
         </button>
       </div>

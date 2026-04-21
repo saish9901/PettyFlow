@@ -13,7 +13,7 @@ const ACTIONS = [
   { status: 'present',    label: 'Present',    emoji: '✅', color: '#10b981', bg: 'rgba(16,185,129,0.12)',  border: 'rgba(16,185,129,0.35)' },
   { status: 'absent',     label: 'Absent',     emoji: '❌', color: '#ef4444', bg: 'rgba(239,68,68,0.12)',   border: 'rgba(239,68,68,0.35)'  },
   { status: 'half_day',   label: 'Half Day',   emoji: '⏳', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)', border: 'rgba(245,158,11,0.35)' },
-  { status: 'paid_leave', label: 'Paid Leave', emoji: '🏖️', color: '#6366f1', bg: 'rgba(99,102,241,0.12)',  border: 'rgba(99,102,241,0.35)' },
+  { status: 'paid_leave', label: 'Paid Leave', emoji: '🏖️', color: '#374151', bg: 'rgba(55,65,81,0.08)',  border: 'rgba(55,65,81,0.25)' },
 ];
 
 function ordinal(n) {
@@ -268,8 +268,8 @@ export default function MobileEmployeeDashboard() {
           {salaryLocked ? (
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)' }}>
-                <Lock size={18} style={{ color: 'var(--accent)' }} />
+                style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                <Lock size={18} style={{ color: 'var(--text-secondary)' }} />
               </div>
               <div>
                 <p className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
